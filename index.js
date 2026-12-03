@@ -1,6 +1,14 @@
 const URL_API = "https://fakestoreapi.com/products";
 let listaProdutos = [];
 
+const campoPesquisa =
+  document.getElementById("pesquisa");
+
+campoPesquisa.addEventListener(
+  "input",
+  filtrarProdutos
+);
+
 async function buscarProdutos() {
   const containerProdutos = document.getElementById("produtos");
   try {
@@ -21,6 +29,12 @@ async function buscarProdutos() {
 function exibirProdutos(produtos) {
   const containerProdutos = document.getElementById("produtos");
   containerProdutos.replaceChildren();
+  if (produtos.length === 0) {
+  containerProdutos.textContent =
+    "Nenhum produto encontrado.";
+
+  return;
+}
   for (const produto of produtos) {
     const card = criarCardProduto(produto);
     containerProdutos.appendChild(card);
@@ -31,12 +45,23 @@ function filtrarProdutos() {
   const categoria =
     document.getElementById("categoria").value;
 
-  const produtosFiltrados =
-    categoria === "all"
-      ? listaProdutos
-      : listaProdutos.filter(function (produto) {
-          return produto.category === categoria;
-        });
+  const textoPesquisa =
+    document.getElementById("pesquisa").value
+      .trim()
+      .toLowerCase();
+
+  const produtosFiltrados = listaProdutos.filter(
+    function (produto) {
+       const correspondeCategoria =
+       categoria === "all" ||
+       produto.category === categoria;
+
+       const correspondePesquisa =
+       produto.title.toLowerCase().includes(textoPesquisa);
+
+       return correspondeCategoria && correspondePesquisa;
+    }
+  );
 
   exibirProdutos(produtosFiltrados);
 } 
@@ -77,6 +102,7 @@ function criarCardProduto(produto) {
 );
   return card;
 }
+
 let quantidadeCarrinho = 0;
 function adicionarAoCarrinho(produto) {
   quantidadeCarrinho++;
@@ -84,6 +110,7 @@ function adicionarAoCarrinho(produto) {
   contador.textContent = quantidadeCarrinho;
   console.log("Produto adicionado:", produto.title);
 }
+
 const seletorCategoria =
   document.getElementById("categoria");
 
@@ -91,6 +118,7 @@ seletorCategoria.addEventListener(
   "change",
   filtrarProdutos
 );
+
 async function buscarProdutos() {
   const containerProdutos = document.getElementById("produtos");
 
